@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Animal Sound Classification AI</title>
+
+    <style>
+
+        *{
+            margin:0;
+            padding:0;
+            box-sizing:border-box;
+            font-family:Arial, Helvetica, sans-serif;
+        }
+
+        body{
+            background:linear-gradient(135deg,#eef2ff,#f8fafc);
+            min-height:100vh;
+            color:#1e293b;
+        }
+
+        .container{
+            width:100%;
+            max-width:1100px;
+            margin:auto;
+            padding:40px 20px;
+        }
+
+        /* HEADER */
+
+        .header{
+            text-align:center;
+            margin-bottom:35px;
+        }
+
+        .header h1{
+            font-size:38px;
+            color:#1d4ed8;
+            margin-bottom:10px;
+        }
+
+        .header p{
+            color:#64748b;
+            font-size:17px;
+        }
+
+        /* MAIN CARD */
+
+        .card{
+            background:white;
+            border-radius:22px;
+            padding:30px;
+            box-shadow:0 10px 35px rgba(0,0,0,0.08);
+        }
+
+        /* UPLOAD */
+
+        .upload-title{
+            font-size:22px;
+            font-weight:bold;
+            margin-bottom:20px;
+        }
+
+        .upload-box{
+            border:2px dashed #93c5fd;
+            border-radius:18px;
+            padding:35px 20px;
+            text-align:center;
+            background:#f8fbff;
+            transition:.3s;
+        }
+
+        .upload-box:hover{
+            border-color:#2563eb;
+            background:#eff6ff;
+        }
+
+        .upload-icon{
+            font-size:55px;
+            margin-bottom:12px;
+        }
+
+        .upload-box h3{
+            margin-bottom:8px;
+            color:#1e40af;
+        }
+
+        .upload-box p{
+            color:#64748b;
+            margin-bottom:18px;
+        }
+
+        input[type=file]{
+            display:none;
+        }
+
+        .choose-btn{
+            display:inline-block;
+            padding:12px 24px;
+            background:#2563eb;
+            color:white;
+            border-radius:10px;
+            cursor:pointer;
+            font-weight:bold;
+            transition:.2s;
+        }
+
+        .choose-btn:hover{
+            background:#1d4ed8;
+        }
+
+        .file-name{
+            margin-top:18px;
+            font-weight:bold;
+            color:#334155;
+        }
+
+        .predict-btn{
+            margin-top:22px;
+            width:100%;
+            border:none;
+            padding:15px;
+            border-radius:12px;
+            background:#16a34a;
+            color:white;
+            font-size:18px;
+            font-weight:bold;
+            cursor:pointer;
+            transition:.2s;
+        }
+
+        .predict-btn:hover{
+            background:#15803d;
+        }
+
+        /* ERROR */
+
+        .error{
+            margin-top:20px;
+            padding:15px;
+            background:#fee2e2;
+            color:#991b1b;
+            border-radius:10px;
+        }
+
+        /* RESULT */
+
+        .result{
+            margin-top:35px;
+            display:grid;
+            grid-template-columns:1fr 1fr;
+            gap:30px;
+        }
+
+        .prediction-card{
+            background:#f8fafc;
+            border-radius:18px;
+            padding:30px;
+            text-align:center;
+            border:1px solid #e2e8f0;
+        }
+
+        .prediction-card h2{
+            margin-bottom:20px;
+            color:#334155;
+        }
+
+        .animal-icon{
+            font-size:90px;
+            margin-bottom:15px;
+        }
+
+        .animal-name{
+            font-size:34px;
+            font-weight:bold;
+            color:#2563eb;
+            text-transform:uppercase;
+        }
+
+        .audio-name{
+            margin-top:15px;
+            color:#64748b;
+            font-size:14px;
+            word-break:break-all;
+        }
+
+        /* CONFIDENCE */
+
+        .confidence-card{
+            background:#ffffff;
+            border-radius:18px;
+            padding:30px;
+            border:1px solid #e2e8f0;
+            text-align:center;
+        }
+
+        .confidence-card h2{
+            margin-bottom:20px;
+        }
+
+        .circle{
+            width:190px;
+            height:190px;
+            margin:auto;
+            border-radius:50%;
+            display:flex;
+            justify-content:center;
+            align-items:center;
+            background:
+            conic-gradient(
+                #2563eb {{ confidence }}%,
+                #e5e7eb {{ confidence }}%
+            );
+            position:relative;
+        }
+
+        .circle::before{
+            content:"";
+            width:145px;
+            height:145px;
+            background:white;
+            border-radius:50%;
+            position:absolute;
+        }
+
+        .circle-text{
+            position:relative;
+            z-index:2;
+            text-align:center;
+        }
+
+        .circle-text h1{
+            font-size:30px;
+            color:#2563eb;
+        }
+
+        .circle-text span{
+            color:#64748b;
+            font-size:13px;
+        }
+
+        /* PROBABILITY */
+
+        .probability-section{
+            margin-top:30px;
+            background:white;
+            border-radius:18px;
+            padding:25px;
+            border:1px solid #e2e8f0;
+        }
+
+        .probability-section h2{
+            margin-bottom:20px;
+        }
+
+        .probability{
+            margin-bottom:16px;
+        }
+
+        .probability-row{
+            display:flex;
+            justify-content:space-between;
+            margin-bottom:7px;
+            font-size:15px;
+        }
+
+        .bar{
+            width:100%;
+            height:14px;
+            background:#e5e7eb;
+            border-radius:20px;
+            overflow:hidden;
+        }
+
+        .bar-fill{
+            height:100%;
+            background:linear-gradient(90deg,#2563eb,#60a5fa);
+            border-radius:20px;
+            transition:width 1s ease;
+        }
+
+        /* FOOTER */
+
+        .footer{
+            margin-top:30px;
+            text-align:center;
+            color:#64748b;
+            font-size:14px;
+        }
+
+        /* RESPONSIVE */
+
+        @media(max-width:800px){
+
+            .result{
+                grid-template-columns:1fr;
+            }
+
+            .header h1{
+                font-size:28px;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- HEADER -->
+
+    <div class="header">
+
+        <h1>🐾 Animal Sound Classification</h1>
+
+        <p>
+            Deep Learning • CNN • Mel-Spectrogram • 10 Animal Classes
+        </p>
+
+    </div>
+
+
+    <!-- MAIN CARD -->
+
+    <div class="card">
+
+        <div class="upload-title">
+
+            Upload Animal Sound
+
+        </div>
+
+
+        <form
+            method="POST"
+            enctype="multipart/form-data"
+        >
+
+            <div class="upload-box">
+
+                <div class="upload-icon">
+                    🎵
+                </div>
+
+                <h3>Select a WAV audio file</h3>
+
+                <p>
+                    Supported format: .wav
+                </p>
+
+                <label
+                    for="audio"
+                    class="choose-btn"
+                >
+                    Choose Audio
+                </label>
+
+                <input
+                    id="audio"
+                    type="file"
+                    name="audio"
+                    accept=".wav"
+                    required
+                    onchange="showFileName()"
+                >
+
+                <div
+                    class="file-name"
+                    id="fileName"
+                >
+                    No file selected
+                </div>
+
+            </div>
+
+            <button
+                class="predict-btn"
+                type="submit"
+            >
+                🔍 Predict Animal
+            </button>
+
+        </form>
+
+
+        <!-- ERROR -->
+
+        {% if error %}
+
+        <div class="error">
+
+            {{ error }}
+
+        </div>
+
+        {% endif %}
+
+
+        <!-- RESULT -->
+
+        {% if predicted_class %}
+
+        <div class="result">
+
+            <!-- PREDICTION -->
+
+            <div class="prediction-card">
+
+                <h2>Prediction Result</h2>
+
+                <div class="animal-icon">
+
+                    {% if predicted_class == "cat" %}
+                        🐱
+                    {% elif predicted_class == "cow" %}
+                        🐄
+                    {% elif predicted_class == "crow" %}
+                        🐦
+                    {% elif predicted_class == "dog" %}
+                        🐶
+                    {% elif predicted_class == "frog" %}
+                        🐸
+                    {% elif predicted_class == "hen" %}
+                        🐔
+                    {% elif predicted_class == "insects" %}
+                        🦗
+                    {% elif predicted_class == "pig" %}
+                        🐷
+                    {% elif predicted_class == "rooster" %}
+                        🐓
+                    {% elif predicted_class == "sheep" %}
+                        🐑
+                    {% endif %}
+
+                </div>
+
+                <div class="animal-name">
+
+                    {{ predicted_class }}
+
+                </div>
+
+                <div class="audio-name">
+
+                    Audio: {{ filename }}
+
+                </div>
+
+            </div>
+
+
+            <!-- CONFIDENCE -->
+
+            <div class="confidence-card">
+
+                <h2>Confidence</h2>
+
+                <div
+                    class="circle"
+                    style="--confidence: {{ confidence }};"
+                >
+
+                    <div class="circle-text">
+
+                        <h1>
+                            {{ "%.2f"|format(confidence) }}%
+                        </h1>
+
+                        <span>
+                            Prediction Confidence
+                        </span>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- PROBABILITIES -->
+
+        <div class="probability-section">
+
+            <h2>All Class Probabilities</h2>
+
+            {% for item in probabilities %}
+
+            <div class="probability">
+
+                <div class="probability-row">
+
+                    <span>
+
+                        {{ item.name.upper() }}
+
+                    </span>
+
+                    <strong>
+
+                        {{ "%.2f"|format(item.probability) }}%
+
+                    </strong>
+
+                </div>
+
+                <div class="bar">
+
+                    <div
+                        class="bar-fill"
+                        style="width: {{ item.probability }}%;"
+                    ></div>
+
+                </div>
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+        {% endif %}
+
+    </div>
+
+
+    <div class="footer">
+
+        Animal Sound Classification Project |
+        CNN Deep Learning
+
+    </div>
+
+</div>
+
+
+<script>
+
+function showFileName(){
+
+    const input =
+        document.getElementById("audio");
+
+    const fileName =
+        document.getElementById("fileName");
+
+    if(input.files.length > 0){
+
+        fileName.innerHTML =
+            "📁 " + input.files[0].name;
+
+    }
+    else{
+
+        fileName.innerHTML =
+            "No file selected";
+
+    }
+
+}
+
+</script>
+
+</body>
+
+</html>
